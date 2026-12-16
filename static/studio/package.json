@@ -1,0 +1,14 @@
+{
+  "name": "contextdeck-studio-ui",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@forge/bridge": "^4.5.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  }
+}

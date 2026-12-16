@@ -1,0 +1,5 @@
+node_modules/
+static/studio/node_modules/
+*.pptx
+.DS_Store
+.env

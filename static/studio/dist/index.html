@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContextDeck Studio — Executive Readiness &amp; Deck Engine</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">CD</div>
+        <div>
+          <div class="brand-title">ContextDeck Studio</div>
+          <div class="brand-sub">Atlassian Forge · Rovo Agent · rovo:mcp · Native PPTX</div>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <select id="projectSelect" class="ctrl-select" title="Jira Project"></select>
+        <select id="spaceSelect" class="ctrl-select" title="Confluence Space"></select>
+        <select id="audienceSelect" class="ctrl-select" title="Executive Audience">
+          <option value="Executive QBR & Steering Committee">Executive QBR</option>
+          <option value="Board of Directors">Board of Directors</option>
+          <option value="Engineering Leadership">Engineering Leadership</option>
+          <option value="Customer Launch Review">Customer Launch Review</option>
+        </select>
+        <button id="refreshBtn" class="btn btn-ghost" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <main id="content" class="main-grid">
+      <section class="card hero-card">
+        <div class="hero-left">
+          <div class="score-ring-wrap">
+            <svg viewBox="0 0 120 120" class="score-ring" aria-label="Readiness score">
+              <circle cx="60" cy="60" r="50" class="ring-track"></circle>
+              <circle id="ringArc" cx="60" cy="60" r="50" class="ring-fill" stroke-dasharray="314" stroke-dashoffset="314"></circle>
+            </svg>
+            <div class="score-center">
+              <div id="scoreValue" class="score-num">--</div>
+              <div class="score-label">READINESS</div>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div class="verdict-row">
+              <span id="verdictPill" class="pill pill-hold">LOADING</span>
+              <span id="receiptTag" class="mono-tag">CD-...</span>
+            </div>
+            <h1 id="briefHeadline" class="hero-title">Scanning Jira &amp; Confluence context...</h1>
+            <p id="heroStats" class="hero-sub">Connecting cross-product issues, specs, and owners.</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="downloadPptxBtn" class="btn btn-primary" type="button">Download Native .pptx (5 Slides)</button>
+          <button id="publishConfBtn" class="btn btn-secondary" type="button">Publish Brief to Confluence</button>
+          <button id="createTasksBtn" class="btn btn-outline" type="button">Create Mitigation Tasks</button>
+        </div>
+      </section>
+
+      <section class="pillars-row" id="pillarsRow"></section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="deck" type="button">5-Slide Deck Preview</button>
+        <button class="tab" data-tab="graph" type="button">Context Graph &amp; Spec Drift</button>
+        <button class="tab" data-tab="risks" type="button">Blockers &amp; Mitigations</button>
+        <button class="tab" data-tab="mcp" type="button">Rovo Agent &amp; MCP Tools</button>
+        <button class="tab" data-tab="history" type="button">Audit Receipts &amp; Settings</button>
+      </nav>
+
+      <section id="tab-deck" class="tab-panel active">
+        <div class="deck-bar">
+          <div id="slideSelector" class="slide-pills"></div>
+          <span class="muted">Live 16:9 OOXML preview — exact layout exported to PowerPoint</span>
+        </div>
+        <div id="slideStage" class="slide-stage"></div>
+      </section>
+
+      <section id="tab-graph" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Cross-Product Context Graph</h2>
+              <span class="muted">Jira ↔ Confluence ↔ Owners</span>
+            </div>
+            <div id="graphCanvas" class="graph-canvas"></div>
+            <div class="legend">
+              <span><i class="dot dot-jira"></i>Active Jira</span>
+              <span><i class="dot dot-blocker"></i>Blocker</span>
+              <span><i class="dot dot-done"></i>Done</span>
+              <span><i class="dot dot-conf"></i>Fresh Spec</span>
+              <span><i class="dot dot-stale"></i>Stale Spec (&gt;30d)</span>
+              <span><i class="dot dot-owner"></i>Owner</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Silent Spec Drift Alerts</h2>
+              <span id="driftCount" class="pill pill-warn">0</span>
+            </div>
+            <div id="driftList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-risks" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Active Blockers &amp; Overdue Risks</h2>
+            </div>
+            <div id="riskTableWrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>7-Day Remediation Queue</h2>
+              <button id="seedBtn" class="btn btn-sm btn-ghost hidden" type="button">Seed 5 Sample Issues in Jira</button>
+            </div>
+            <div id="mitigationList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-mcp" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Exposed Atlassian MCP Tools (rovo:mcp)</h2>
+              <span class="pill pill-ok">5 TOOLS ACTIVE</span>
+            </div>
+            <div class="stack-list">
+              <div class="tool-item"><code>analyze-workspace-context</code><span class="verb">GET</span><p>Computes 4-pillar Readiness Score, spec drift alerts, and cross-product context graph.</p></div>
+              <div class="tool-item"><code>audit-release-readiness</code><span class="verb">GET</span><p>Runs GO / CONDITIONAL_GO / HOLD gate verification against blockers and runbooks.</p></div>
+              <div class="tool-item"><code>generate-executive-brief</code><span class="verb">CREATE</span><p>Compiles 5-slide storyboard + seals SHA-256 snapshot receipt in Forge KVS.</p></div>
+              <div class="tool-item"><code>publish-confluence-brief</code><span class="verb">CREATE</span><p>Publishes formatted Storage XHTML executive brief page directly into Confluence.</p></div>
+              <div class="tool-item"><code>create-mitigation-tasks</code><span class="verb">CREATE</span><p>Creates concrete Jira remediation tasks for unowned blockers and stale specs.</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Rovo Agent &amp; External Agent Skill</h2>
+              <span class="mono-tag">rovo:agent + rovo:skill</span>
+            </div>
+            <p class="muted" style="margin-bottom:10px;">
+              Invoke <strong>ContextDeck Director</strong> inside Atlassian Rovo Chat or connect Claude Code / Cursor / Codex via Atlassian's MCP server using our bundled <code>skills/executive-deck-brief/SKILL.md</code>.
+            </p>
+            <pre class="code-block">Prompt in Rovo or Claude Code:
+"Use ContextDeck MCP to audit release readiness for LAUNCH,
+ highlight silent Confluence spec drift, and generate a
+ 5-slide executive deck receipt for Friday's QBR."</pre>
+            <div class="bridge-box">
+              <h3>Optional Enterprise Master PPTX Bridge</h3>
+              <p class="muted">Built-in Forge OOXML generator runs 100% locally with zero API keys. Organizations using branded corporate templates can optionally link Zhixing B2B Remote MCP (<code>https://api.chupian.cloud/b2b/mcp</code>).</p>
+              <label class="toggle-row">
+                <input id="bridgeToggle" type="checkbox" />
+                <span>Enable Remote Corporate Master MCP Bridge</span>
+              </label>
+              <button id="saveSettingsBtn" class="btn btn-sm btn-secondary" type="button">Save &amp; Test Bridge</button>
+              <div id="bridgeStatus" class="muted" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-history" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h2>Sealed SHA-256 Snapshot History (Forge KVS)</h2>
+            <span class="muted">Week-over-week readiness deltas persisted in encrypted app storage</span>
+          </div>
+          <div id="historyList" class="stack-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
