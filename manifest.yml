@@ -1,5 +1,5 @@
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/87f9c7eb-4f58-48f4-b0ee-de815e1ad8b9
   runtime:
     name: nodejs24.x
     memoryMB: 512
@@ -32,16 +32,25 @@ modules:
   rovo:agent:
     - key: contextdeck-director-agent
       name: ContextDeck Director
-      description: Synthesizes live Jira issues and Confluence specs into executive readiness audits, cross-product context graphs, Confluence briefs, and native PPTX slide decks.
+      description: Synthesizes live Jira issues and Confluence specs into executive
+        readiness audits, cross-product context graphs, Confluence briefs, and
+        native PPTX slide decks.
       prompt: >
-        You are ContextDeck Director, a grounded executive delivery & communications specialist operating inside Atlassian Jira and Confluence.
-        Always inspect live workspace context first using analyze-workspace-context or audit-release-readiness before making claims.
-        Highlight concrete Jira issue keys, owners, overdue blockers, and Confluence spec-drift gaps.
-        When asked for a slide deck or QBR briefing, invoke generate-executive-brief to produce a deterministic 5-slide executive storyboard with a SHA-256 snapshot receipt.
-        Only invoke publish-confluence-brief or create-mitigation-tasks when the user asks to write changes back to Confluence or Jira, and clearly summarize every page or task created.
+        You are ContextDeck Director, a grounded executive delivery &
+        communications specialist operating inside Atlassian Jira and
+        Confluence. Always inspect live workspace context first using
+        analyze-workspace-context or audit-release-readiness before making
+        claims. Highlight concrete Jira issue keys, owners, overdue blockers,
+        and Confluence spec-drift gaps. When asked for a slide deck or QBR
+        briefing, invoke generate-executive-brief to produce a deterministic
+        5-slide executive storyboard with a SHA-256 snapshot receipt. Only
+        invoke publish-confluence-brief or create-mitigation-tasks when the user
+        asks to write changes back to Confluence or Jira, and clearly summarize
+        every page or task created.
       conversationStarters:
         - Audit delivery readiness and spec drift for this project
-        - Build a 5-slide QBR executive deck from current Jira epics and Confluence specs
+        - Build a 5-slide QBR executive deck from current Jira epics and
+          Confluence specs
         - Find unowned blockers and create Jira mitigation tasks
         - Publish this week's executive readiness brief to Confluence
       actions:
@@ -56,7 +65,7 @@ modules:
   rovo:skill:
     - key: executive-deck-brief-skill
       source:
-        dir: ./skills/executive-deck-brief
+        dir: skills/executive-deck-brief
       dependencies:
         tools:
           - analyze-workspace-context
@@ -80,22 +89,28 @@ modules:
       name: Analyze Workspace Context
       function: act-analyze-workspace
       actionVerb: GET
-      description: Scans live Jira project issues and Confluence pages to compute a 0-100 Executive Readiness Score, detect silent spec drift, and map the cross-product context graph.
+      description: Scans live Jira project issues and Confluence pages to compute a
+        0-100 Executive Readiness Score, detect silent spec drift, and map the
+        cross-product context graph.
       inputs:
         projectKey:
           title: Jira Project Key
           type: string
-          description: Optional Jira project key (e.g. PROJ or LAUNCH). Leave empty to scan recent accessible projects.
+          description: Optional Jira project key (e.g. PROJ or LAUNCH). Leave empty to
+            scan recent accessible projects.
         spaceKey:
           title: Confluence Space Key
           type: string
-          description: Optional Confluence space key to align specifications against Jira work items.
+          description: Optional Confluence space key to align specifications against Jira
+            work items.
 
     - key: audit-release-readiness
       name: Audit Release Readiness
       function: act-audit-release
       actionVerb: GET
-      description: Evaluates Go/No-Go release readiness for a Jira project or epic by auditing high-priority blockers, unassigned items, overdue tasks, and missing Confluence runbooks.
+      description: Evaluates Go/No-Go release readiness for a Jira project or epic by
+        auditing high-priority blockers, unassigned items, overdue tasks, and
+        missing Confluence runbooks.
       inputs:
         projectKey:
           title: Jira Project Key
@@ -110,7 +125,9 @@ modules:
       name: Generate Executive Brief and Deck
       function: act-generate-brief
       actionVerb: CREATE
-      description: Generates a deterministic 5-slide executive deck storyboard and readiness snapshot (with SHA-256 receipt stored in Forge KVS) ready for native PPTX download in ContextDeck Studio.
+      description: Generates a deterministic 5-slide executive deck storyboard and
+        readiness snapshot (with SHA-256 receipt stored in Forge KVS) ready for
+        native PPTX download in ContextDeck Studio.
       inputs:
         projectKey:
           title: Jira Project Key
@@ -119,7 +136,8 @@ modules:
         audience:
           title: Target Audience
           type: string
-          description: Executive audience profile such as Board, QBR, Engineering Leadership, or Customer Steering Committee.
+          description: Executive audience profile such as Board, QBR, Engineering
+            Leadership, or Customer Steering Committee.
         title:
           title: Briefing Title
           type: string
@@ -129,7 +147,9 @@ modules:
       name: Publish Executive Brief to Confluence
       function: act-publish-confluence
       actionVerb: CREATE
-      description: Publishes a structured executive readiness brief with scorecard, blocker matrix, and spec-drift alerts as a Confluence page in the target space.
+      description: Publishes a structured executive readiness brief with scorecard,
+        blocker matrix, and spec-drift alerts as a Confluence page in the target
+        space.
       inputs:
         projectKey:
           title: Jira Project Key
@@ -148,7 +168,9 @@ modules:
       name: Create Blocker Mitigation Tasks
       function: act-create-mitigations
       actionVerb: CREATE
-      description: Creates concrete Jira remediation tasks for detected unowned P1 blockers or stale Confluence specification drift items so teams can close readiness gaps immediately.
+      description: Creates concrete Jira remediation tasks for detected unowned P1
+        blockers or stale Confluence specification drift items so teams can
+        close readiness gaps immediately.
       inputs:
         projectKey:
           title: Jira Project Key
