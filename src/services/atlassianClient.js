@@ -2,21 +2,21 @@ const api = require('@forge/api');
 const { route } = api;
 const { getSampleWorkspace } = require('../core/sampleWorkspace');
 
-async function callAtlassian(requestRoute, init = {}, preferUser = true) {
-  const client = preferUser ? api.asUser() : api.asApp();
-  let res = await client.requestJira ? null : null;
-  const isWiki = String(requestRoute).includes('/wiki/');
-  const exec = (c) => (isWiki ? c.requestConfluence(requestRoute, init) : c.requestJira(requestRoute, init));
+async function callAtlassian(product, requestRoute, init = {}, preferUser = true) {
+  const exec = (c) =>
+    product === 'confluence'
+      ? c.requestConfluence(requestRoute, init)
+      : c.requestJira(requestRoute, init);
 
   try {
-    res = await exec(client);
+    const res = await exec(preferUser ? api.asUser() : api.asApp());
     if (res.status === 401 || res.status === 403) {
-      res = await exec(preferUser ? api.asApp() : api.asUser());
+      return await exec(preferUser ? api.asApp() : api.asUser());
     }
-  } catch (err) {
-    res = await exec(preferUser ? api.asApp() : api.asUser());
+    return res;
+  } catch (_) {
+    return await exec(preferUser ? api.asApp() : api.asUser());
   }
-  return res;
 }
 
 function normalizeIssue(raw) {
@@ -43,7 +43,7 @@ function normalizeIssue(raw) {
 
 async function listJiraProjects() {
   try {
-    const res = await callAtlassian(route`/rest/api/3/project/search?maxResults=20`);
+    const res = await callAtlassian('jira', route`/rest/api/3/project/search?maxResults=20`);
     if (!res.ok) return [];
     const data = await res.json();
     return (data.values || []).map((p) => ({
@@ -58,7 +58,7 @@ async function listJiraProjects() {
 
 async function listConfluenceSpaces() {
   try {
-    const res = await callAtlassian(route`/wiki/api/v2/spaces?limit=20`);
+    const res = await callAtlassian('confluence', route`/wiki/api/v2/spaces?limit=20`);
     if (!res.ok) return [];
     const data = await res.json();
     return (data.results || []).map((s) => ({
@@ -79,6 +79,7 @@ async function fetchJiraIssues(projectKey, epicKey = null, maxResults = 50) {
 
   try {
     const res = await callAtlassian(
+      'jira',
       route`/rest/api/3/search/jql?jql=${jql}&maxResults=${maxResults}&fields=summary,status,priority,assignee,duedate,updated,labels,issuetype`
     );
     if (!res.ok) return [];
@@ -102,7 +103,7 @@ async function fetchConfluencePages(spaceKey = null, limit = 25) {
       ? route`/wiki/api/v2/pages?space-id=${spaceId}&limit=${limit}&sort=-modified-date&body-format=storage`
       : route`/wiki/api/v2/pages?limit=${limit}&sort=-modified-date&body-format=storage`;
 
-    const res = await callAtlassian(reqRoute);
+    const res = await callAtlassian('confluence', reqRoute);
     if (!res.ok) return [];
     const data = await res.json();
     return (data.results || []).map((p) => {
@@ -166,7 +167,7 @@ async function createConfluencePage({ spaceKey, title, storageHtml }) {
     throw new Error('No accessible Confluence space found. Ensure Confluence is enabled and a space exists.');
   }
 
-  const res = await callAtlassian(route`/wiki/api/v2/pages`, {
+  const res = await callAtlassian('confluence', route`/wiki/api/v2/pages`, {
     method: 'POST',
     headers: {
       Accept: 'application/json',
@@ -221,7 +222,7 @@ async function createJiraTask({ projectKey, summary, description, priority = 'Hi
     body.fields.priority = { name: priority };
   }
 
-  let res = await callAtlassian(route`/rest/api/3/issue`, {
+  let res = await callAtlassian('jira', route`/rest/api/3/issue`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -230,7 +231,7 @@ async function createJiraTask({ projectKey, summary, description, priority = 'Hi
   // Fallback if priority field isn't on the project's create screen
   if (!res.ok && body.fields.priority) {
     delete body.fields.priority;
-    res = await callAtlassian(route`/rest/api/3/issue`, {
+    res = await callAtlassian('jira', route`/rest/api/3/issue`, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

@@ -146,3 +146,13 @@ test('rovo:skill SKILL.md contains required YAML frontmatter', () => {
   assert.ok(raw.includes('name: executive-deck-brief'));
   assert.ok(raw.includes('description:'));
 });
+
+test('src/index.js loads cleanly and exports studioResolver + all 5 Rovo/MCP actions', () => {
+  const entry = require('../src/index');
+  assert.equal(typeof entry.studioResolver, 'function');
+  assert.equal(typeof entry.analyzeWorkspaceContext, 'function');
+  assert.equal(typeof entry.auditReleaseReadiness, 'function');
+  assert.equal(typeof entry.generateExecutiveBrief, 'function');
+  assert.equal(typeof entry.publishConfluenceBrief, 'function');
+  assert.equal(typeof entry.createMitigationTasks, 'function');
+});

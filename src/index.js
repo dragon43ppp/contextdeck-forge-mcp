@@ -1,4 +1,5 @@
-const Resolver = require('@forge/resolver');
+const ResolverPkg = require('@forge/resolver');
+const Resolver = ResolverPkg.default || ResolverPkg;
 const { analyzeWorkspace } = require('./core/analyzer');
 const { buildPptxBuffer } = require('./core/pptxBuilder');
 const { buildConfluenceStorageHtml } = require('./core/confluenceFormatter');
